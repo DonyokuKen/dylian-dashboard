@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dylian Tech — Sign in</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-box">
+    <h1>Dylian <span style="color:#2f81f7">Tech</span></h1>
+    <p>Enter the dashboard password to continue.</p>
+    <div class="error" id="err">Wrong password. Try again.</div>
+    <form id="login-form">
+      <label for="pw">Password</label>
+      <input type="password" id="pw" name="password" autocomplete="current-password" autofocus>
+      <button type="submit">Sign in</button>
+    </form>
+  </div>
+</div>
+<script>
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pw = document.getElementById('pw').value;
+  const res = await fetch('/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: pw }),
+  });
+  if (res.ok) {
+    window.location.href = '/';
+  } else {
+    document.getElementById('err').classList.add('show');
+    document.getElementById('pw').value = '';
+    document.getElementById('pw').focus();
+  }
+});
+</script>
+</body>
+</html>
