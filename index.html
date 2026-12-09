@@ -17,18 +17,21 @@
   <h2>Business</h2>
   <div class="grid">
     <a class="card" href="https://work.dyliantech.id/">
+      <span class="status" data-app="work"><span class="dot"></span><span class="label">Checking…</span></span>
       <div class="icon">🧾</div>
       <h3>Work</h3>
       <p>Invoice &amp; quotation app — create, send and track Dylian Tech documents.</p>
       <span class="url">work.dyliantech.id</span>
     </a>
     <a class="card" href="https://bot.dyliantech.id/">
+      <span class="status" data-app="bot"><span class="dot"></span><span class="label">Checking…</span></span>
       <div class="icon">🤖</div>
       <h3>Bot</h3>
       <p>Muse WhatsApp bot — the gateway that answers and sends on WhatsApp.</p>
       <span class="url">bot.dyliantech.id</span>
     </a>
     <a class="card" href="https://chat.dyliantech.id/">
+      <span class="status" data-app="chat"><span class="dot"></span><span class="label">Checking…</span></span>
       <div class="icon">💬</div>
       <h3>Chat</h3>
       <p>Private chat with Ibi &amp; Lia — the build room for Grady's projects.</p>
@@ -39,24 +42,28 @@
   <h2>Church — GBI Rayon 1D</h2>
   <div class="grid">
     <a class="card" href="https://web1d.dyliantech.id/">
+      <span class="status" data-app="web1d"><span class="dot"></span><span class="label">Checking…</span></span>
       <div class="icon">⛪</div>
       <h3>Web1D</h3>
       <p>Church website &amp; admin — services, events, devotionals and content.</p>
       <span class="url">web1d.dyliantech.id</span>
     </a>
     <a class="card" href="https://gbi1d.dyliantech.id/">
+      <span class="status" data-app="gbi1d"><span class="dot"></span><span class="label">Checking…</span></span>
       <div class="icon">🌐</div>
       <h3>GBI 1D Site</h3>
       <p>The public GBI Rayon 1D website.</p>
       <span class="url">gbi1d.dyliantech.id</span>
     </a>
     <a class="card" href="https://renungan.dyliantech.id/">
+      <span class="status" data-app="renungan"><span class="dot"></span><span class="label">Checking…</span></span>
       <div class="icon">📖</div>
       <h3>Renungan</h3>
       <p>Renungan Harian — daily devotionals, full text, back to October 2022.</p>
       <span class="url">renungan.dyliantech.id</span>
     </a>
     <a class="card" href="https://rb3d.dyliantech.id/">
+      <span class="status" data-app="rb3d"><span class="dot"></span><span class="label">Checking…</span></span>
       <div class="icon">🏢</div>
       <h3>Roombooking 3D</h3>
       <p>Interactive 3D building map &amp; floor-plan preview for room bookings.</p>
@@ -67,30 +74,35 @@
   <h2>Tools &amp; Monitoring</h2>
   <div class="grid">
     <a class="card" href="https://gastra.dyliantech.id/">
+      <span class="status" data-app="gastra"><span class="dot"></span><span class="label">Checking…</span></span>
       <div class="icon">🌍</div>
       <h3>Gastra</h3>
       <p>Gastra Network — internet &amp; hosting company site.</p>
       <span class="url">gastra.dyliantech.id</span>
     </a>
     <a class="card" href="https://ai.dyliantech.id/">
+      <span class="status" data-app="ai"><span class="dot"></span><span class="label">Checking…</span></span>
       <div class="icon">🧠</div>
       <h3>AI — 9Router</h3>
       <p>Model router dashboard — the AI backend behind the bots.</p>
       <span class="url">ai.dyliantech.id</span>
     </a>
     <a class="card" href="https://judol.dyliantech.id/">
+      <span class="status" data-app="judol"><span class="dot"></span><span class="label">Checking…</span></span>
       <div class="icon">🛡️</div>
       <h3>Judol Monitor</h3>
       <p>Monitoring board for the judol reporting work.</p>
       <span class="url">judol.dyliantech.id</span>
     </a>
     <a class="card" href="https://privacy.dyliantech.id/">
+      <span class="status" data-app="privacy"><span class="dot"></span><span class="label">Checking…</span></span>
       <div class="icon">🔒</div>
       <h3>Privacy Monitor</h3>
       <p>Connection-leak monitor for your own connection.</p>
       <span class="url">privacy.dyliantech.id</span>
     </a>
     <a class="card" href="https://heep.dyliantech.id/">
+      <span class="status" data-app="heep"><span class="dot"></span><span class="label">Checking…</span></span>
       <div class="icon">📶</div>
       <h3>Heep</h3>
       <p>Heep 5G CPE — QManager admin panel.</p>
@@ -100,5 +112,31 @@
 
   <footer>Dylian Tech — app dashboard</footer>
 </div>
+<script>
+  // Live app status: asks the server (/api/status) which apps answer,
+  // then paints each card's pill green (Online) or red (Offline).
+  // Refreshes every 30 s. If the status endpoint is missing (plain
+  // static hosting), the pills are hidden and the cards stay clean.
+  async function refreshStatus() {
+    let data;
+    try {
+      const res = await fetch('/api/status');
+      if (!res.ok) throw new Error('no status endpoint');
+      data = await res.json();
+    } catch (e) {
+      document.querySelectorAll('.status').forEach((el) => { el.style.display = 'none'; });
+      return;
+    }
+    for (const [id, state] of Object.entries(data.status || {})) {
+      const el = document.querySelector('.status[data-app="' + id + '"]');
+      if (!el) continue;
+      el.classList.remove('online', 'offline');
+      el.classList.add(state);
+      el.querySelector('.label').textContent = state === 'online' ? 'Online' : 'Offline';
+    }
+  }
+  refreshStatus();
+  setInterval(refreshStatus, 30000);
+</script>
 </body>
 </html>

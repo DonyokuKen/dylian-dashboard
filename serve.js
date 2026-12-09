@@ -27,6 +27,44 @@ try {
 
 const sessions = new Set();
 
+// App health probes for GET /api/status. Each app is checked at its
+// origin: local ports on this VM, or the live aselole URL for the two
+// apps hosted on sisfor1d. Any HTTP response counts as online; only a
+// connection error or timeout counts as offline. The dyliantech.id
+// URLs are NOT probed here because they go through Cloudflare Tunnel
+// and can fail from this VM even when the app itself is up.
+const APPS = [
+  { id: 'work', url: 'http://127.0.0.1:8898/' },
+  { id: 'bot', url: 'http://127.0.0.1:8782/' },
+  { id: 'chat', url: 'http://127.0.0.1:8769/' },
+  { id: 'web1d', url: 'https://web1d-sisfor.aselole.dpdns.org/' },
+  { id: 'gbi1d', url: 'http://127.0.0.1:8771/' },
+  { id: 'renungan', url: 'https://renungan.aselole.dpdns.org/' },
+  { id: 'rb3d', url: 'http://127.0.0.1:3103/' },
+  { id: 'gastra', url: 'http://127.0.0.1:3104/' },
+  { id: 'ai', url: 'http://127.0.0.1:20129/' },
+  { id: 'judol', url: 'http://127.0.0.1:8890/' },
+  { id: 'privacy', url: 'http://127.0.0.1:8777/' },
+  { id: 'heep', url: 'http://127.0.0.1:8783/' },
+];
+
+let statusCache = null; // { at, status } — refreshed at most every 10 s
+async function probe(app) {
+  try {
+    await fetch(app.url, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(3000) });
+    return 'online';
+  } catch (e) {
+    return 'offline';
+  }
+}
+async function getStatus() {
+  const now = Date.now();
+  if (statusCache && now - statusCache.at < 10000) return statusCache;
+  const entries = await Promise.all(APPS.map(async (a) => [a.id, await probe(a)]));
+  statusCache = { at: now, status: Object.fromEntries(entries) };
+  return statusCache;
+}
+
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -55,7 +93,7 @@ function sendFile(res, file, status = 200) {
   });
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
 
@@ -101,6 +139,12 @@ const server = http.createServer((req, res) => {
   if (!authed(req)) {
     res.writeHead(302, { Location: '/login' });
     return res.end();
+  }
+
+  if (p === '/api/status') {
+    const s = await getStatus();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ checkedAt: new Date(s.at).toISOString(), status: s.status }));
   }
 
   if (p === '/' || p === '/index.html') return sendFile(res, path.join(ROOT, 'index.html'));

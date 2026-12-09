@@ -76,6 +76,7 @@ h2 {
 }
 
 .card {
+  position: relative;
   display: block;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -83,6 +84,33 @@ h2 {
   padding: 18px;
   transition: border-color 0.15s, transform 0.15s;
 }
+
+/* Live status pill, top-right of each card */
+.status {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+.status .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.status.online { color: var(--green); }
+.status.online .dot { background: var(--green); }
+.status.offline { color: #ff7b72; }
+.status.offline .dot { background: #ff7b72; }
 .card:hover {
   border-color: var(--accent);
   transform: translateY(-2px);
