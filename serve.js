@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 // Dylian Tech app dashboard — password-gated static server.
-// Serves public/ on 127.0.0.1:3105. Auth is server-side: POST /login with
-// {"password": "..."} is checked against the SHA-256 hash in .pw-hash
-// (mode 600, gitignored, never in the repo). On success a random session
-// token is set as an HttpOnly cookie and kept in memory.
+// Serves the repo root on 127.0.0.1:3105. The static files live at the
+// repo root so plain static hosting (e.g. Hostinger) can serve them too.
+// Auth is server-side: POST /login with {"password": "..."} is checked
+// against the SHA-256 hash in .pw-hash (mode 600, gitignored, never in
+// the repo). On success a random session token is set as an HttpOnly
+// cookie and kept in memory.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const ROOT = path.join(__dirname, 'public');
+const ROOT = __dirname;
 const PORT = 3105;
 const HOST = '127.0.0.1';
 const HASH_FILE = path.join(__dirname, '.pw-hash');

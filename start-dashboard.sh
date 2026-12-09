@@ -1,5 +1,6 @@
 #!/bin/bash
 # start-dashboard.sh — serve the Dylian Tech app dashboard on 127.0.0.1:3105. Idempotent.
+# Serves the repo root via serve.js (password-gated).
 # Public URL is wired via the Cloudflare tunnel (app.dyliantech.id -> :3105).
 set -u
 cd /home/hatch/workspace/dylian-dashboard || exit 1
